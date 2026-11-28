@@ -1282,6 +1282,10 @@ export type Database = {
         Args: { _quotation_id: string }
         Returns: string
       }
+      create_company: {
+        Args: { _fiscal_id: string; _name: string; _request_id: string }
+        Returns: string
+      }
       current_subscription: {
         Args: { _tenant_id: string }
         Returns: {

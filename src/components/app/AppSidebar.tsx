@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -15,6 +16,7 @@ import {
   FileBarChart,
   CreditCard,
   UsersRound,
+  Plus,
 } from "lucide-react";
 import {
   Sidebar,
@@ -39,6 +41,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useSubscription, type FeatureCode } from "@/lib/subscription";
 import { canSeeNav, type NavKey } from "@/lib/permissions";
+import { CreateCompanyDialog } from "@/components/app/CreateCompanyDialog";
 
 type NavItem = {
   to: string; label: string; icon: typeof LayoutDashboard;
@@ -65,6 +68,7 @@ const orgNav: NavItem[] = [
 ];
 
 export function AppSidebar() {
+  const [createOpen, setCreateOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { currentTenant, memberships, switchTenant } = useAuth();
   const subQ = useSubscription();
@@ -78,6 +82,7 @@ export function AppSidebar() {
   const isActive = (path: string) => pathname === path || pathname.startsWith(path + "/");
 
   return (
+    <>
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border">
         <DropdownMenu>
@@ -109,7 +114,9 @@ export function AppSidebar() {
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>+ Nueva empresa (próximamente)</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setCreateOpen(true)}>
+              <Plus className="mr-2 size-4" /> Nueva empresa
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarHeader>
@@ -168,5 +175,7 @@ export function AppSidebar() {
         </div>
       </SidebarFooter>
     </Sidebar>
+    <CreateCompanyDialog open={createOpen} onOpenChange={setCreateOpen} />
+    </>
   );
 }

@@ -22,6 +22,13 @@
       "when": 1794424011447,
       "tag": "0002_notification_reads_and_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795848302704,
+      "tag": "0003_create_additional_company",
+      "breakpoints": true
     }
   ]
 }

@@ -160,3 +160,18 @@ export const toggleFeatureOverride = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+export const resetFeatureOverride = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z.object({ tenantId: z.string().uuid(), feature: z.string().min(1) }).parse(input)
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("tenant_feature_overrides")
+      .delete()
+      .eq("tenant_id", data.tenantId)
+      .eq("feature_code", data.feature);
+    if (error) throw error;
+    return { ok: true };
+  });

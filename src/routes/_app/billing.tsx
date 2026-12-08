@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/lib/auth";
 import { useSubscription, useIsOwner } from "@/lib/subscription";
+import { ModuleSwitches } from "@/components/app/ModuleSwitches";
 import { listPlans, changePlan, cancelSubscription } from "@/lib/billing.functions";
 
 export const Route = createFileRoute("/_app/billing")({
@@ -107,6 +108,16 @@ function BillingPage() {
           )}
         </CardContent>
       </Card>
+
+      {tenantId && (
+        <ModuleSwitches
+          tenantId={tenantId}
+          labels={FEATURE_LABELS}
+          planFeatures={subQ.data?.planFeatures ?? []}
+          overrides={subQ.data?.overrides ?? []}
+          canManage={currentTenant?.role === "admin" || currentTenant?.role === "superadmin"}
+        />
+      )}
 
       <div>
         <h2 className="mb-3 text-lg font-semibold">Planes disponibles</h2>

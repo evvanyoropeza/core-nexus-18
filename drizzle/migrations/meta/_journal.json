@@ -29,6 +29,13 @@
       "when": 1795848302704,
       "tag": "0003_create_additional_company",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796768094454,
+      "tag": "0004_inventory_trial_and_module_switches",
+      "breakpoints": true
     }
   ]
 }

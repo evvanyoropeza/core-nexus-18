@@ -20,7 +20,7 @@ describe("notificaciones operativas", () => {
     expect(buildNotifications("warehouse", sources).map((n) => n.kind)).toEqual(["stock", "dispatch"]);
   });
   it("no da avisos operativos a observadores ni roles desconocidos", () => {
-    expect(notificationAccess("viewer")).toEqual({ approval: false, stock: false, dispatch: false });
+    expect(notificationAccess("viewer")).toEqual({ approval: false, stock: false, dispatch: false, response: false });
     expect(buildNotifications("unknown", sources)).toEqual([]);
   });
   it("avisa por stock crítico a 4 unidades con mínimo de 10", () => {

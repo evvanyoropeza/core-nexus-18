@@ -35,7 +35,7 @@ export function CustomerForm({ initial, submitting, onSubmit }: Props) {
     tags: initial?.tags ?? [],
     credit_limit: Number(initial?.credit_limit ?? 0),
     credit_days: initial?.credit_days ?? 0,
-    price_list: initial?.price_list ?? "public",
+    price_list: priceListSchema.catch("public").parse(initial?.price_list),
     commercial_discount_pct: Number(initial?.commercial_discount_pct ?? 0),
     is_active: initial?.is_active ?? true,
   });

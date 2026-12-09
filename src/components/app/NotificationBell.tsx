@@ -90,7 +90,7 @@ export function NotificationBell() {
           : visible.length === 0 ? <div className="flex flex-col items-center gap-2 p-8 text-center"><Bell className="size-7 text-muted-foreground" /><p className="text-sm font-medium">{tab === "unread" ? "Estás al día" : "Sin avisos pendientes"}</p></div>
           : visible.map((n) => {
             const Icon = icons[n.kind];
-            const params = n.(kind === "approval" || kind === "response") ? { quotationId: n.entityId } : n.kind === "stock" ? { productId: n.entityId } : { orderId: n.entityId };
+            const params = (n.kind === "approval" || n.kind === "response") ? { quotationId: n.entityId } : n.kind === "stock" ? { productId: n.entityId } : { orderId: n.entityId };
             return <div key={n.key} className={cn("flex items-start gap-3 border-b px-4 py-3 last:border-0", !n.read && "bg-accent/30")}>
               <Icon className={cn("mt-1 size-4 shrink-0", n.critical ? "text-destructive" : "text-primary")} />
               <Link to={routeFor(n.kind)} params={params} className="min-w-0 flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => { if (!n.read) markRead.mutate([n.key]); setOpen(false); }}>

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { ArrowLeft, Star, Trash2, Plus, Building2, Phone, Mail } from "lucide-react";
+import { PRICE_LIST_LABELS } from "@/lib/commercial-terms";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +28,8 @@ import { CustomerForm } from "@/components/customers/CustomerForm";
 
 export const Route = createFileRoute("/_app/customers/$customerId")({
   component: CustomerDetailPage,
+  head: () => ({ meta: [{ title: "Ficha de cliente | Nexus" }, { name: "description", content: "Datos del cliente y condiciones comerciales de crédito y descuento." }, { property: "og:title", content: "Ficha de cliente | Nexus" }, { property: "og:description", content: "Datos del cliente y condiciones comerciales de crédito y descuento." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+
 });
 
 function CustomerDetailPage() {
@@ -115,7 +118,7 @@ function CustomerDetailPage() {
     return <div className="space-y-4"><Skeleton className="h-8 w-64" /><Skeleton className="h-64 w-full" /></div>;
   }
 
-  if (!customer) {
+  if (!customer || !tenantId) {
     return (
       <div className="space-y-4">
         <Link to="/customers" className="text-sm text-muted-foreground inline-flex items-center gap-1">
@@ -188,7 +191,7 @@ function CustomerDetailPage() {
         <TabsContent value="contacts" className="mt-4 space-y-4">
           <ContactsPanel
             customerId={customer.id}
-            tenantId={tenantId!}
+            tenantId={tenantId}
             canEdit={canEdit}
             contacts={contacts}
             onChange={() => qc.invalidateQueries({ queryKey: ["customer-contacts", customer.id] })}
@@ -198,7 +201,7 @@ function CustomerDetailPage() {
         <TabsContent value="notes" className="mt-4 space-y-4">
           <NotesPanel
             customerId={customer.id}
-            tenantId={tenantId!}
+            tenantId={tenantId}
             userId={user?.id ?? null}
             canEdit={canEdit}
             notes={notes}
@@ -219,6 +222,8 @@ function ReadOnlyInfo({ customer }: { customer: Customer }) {
     ["Sitio web", customer.website],
     ["Dirección", [customer.address_line1, customer.address_line2, customer.city, customer.state, customer.postal_code, customer.country].filter(Boolean).join(", ")],
     ["Crédito", `$${Number(customer.credit_limit).toLocaleString()} · ${customer.credit_days} días`],
+    ["Lista comercial", PRICE_LIST_LABELS[customer.price_list as keyof typeof PRICE_LIST_LABELS]],
+    ["Descuento comercial", `${Number(customer.commercial_discount_pct)}%`],
     ["Notas", customer.notes],
   ];
   return (

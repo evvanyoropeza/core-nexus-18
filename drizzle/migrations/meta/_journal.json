@@ -36,6 +36,13 @@
       "when": 1796768094454,
       "tag": "0004_inventory_trial_and_module_switches",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796774600970,
+      "tag": "0005_customer_terms_and_public_responses",
+      "breakpoints": true
     }
   ]
 }

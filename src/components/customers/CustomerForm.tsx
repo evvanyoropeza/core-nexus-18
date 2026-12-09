@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from "react";
+import { PRICE_LIST_LABELS, priceListSchema } from "@/lib/commercial-terms";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +35,8 @@ export function CustomerForm({ initial, submitting, onSubmit }: Props) {
     tags: initial?.tags ?? [],
     credit_limit: Number(initial?.credit_limit ?? 0),
     credit_days: initial?.credit_days ?? 0,
+    price_list: initial?.price_list ?? "public",
+    commercial_discount_pct: Number(initial?.commercial_discount_pct ?? 0),
     is_active: initial?.is_active ?? true,
   });
   const [tagInput, setTagInput] = useState("");
@@ -124,10 +128,21 @@ export function CustomerForm({ initial, submitting, onSubmit }: Props) {
               onChange={(e) => set("credit_limit", Number(e.target.value))} />
           </div>
           <div>
-            <Label htmlFor="credit_days">Días de crédito</Label>
+            <Label htmlFor="credit_days">Condición de pago · días de crédito</Label>
             <Input id="credit_days" type="number" min={0} max={365}
               value={form.credit_days}
               onChange={(e) => set("credit_days", Number(e.target.value))} />
+          </div>
+          <div>
+            <Label htmlFor="price-list">Lista comercial</Label>
+            <Select value={form.price_list} onValueChange={(v) => set("price_list", priceListSchema.parse(v))}>
+              <SelectTrigger id="price-list"><SelectValue /></SelectTrigger>
+              <SelectContent>{Object.entries(PRICE_LIST_LABELS).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label htmlFor="commercial-discount">Descuento comercial predeterminado %</Label>
+            <Input id="commercial-discount" type="number" min={0} max={100} step="0.01" value={form.commercial_discount_pct} onChange={(e) => set("commercial_discount_pct", Number(e.target.value))} />
           </div>
           <div className="sm:col-span-2">
             <Label>Tags</Label>

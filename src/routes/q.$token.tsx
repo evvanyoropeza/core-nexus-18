@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { PublicResponseForm } from "@/components/quotations/PublicResponseForm";
 import { Download, Loader2 } from "lucide-react";
 
 import {
@@ -16,7 +17,12 @@ export const Route = createFileRoute("/q/$token")({
   component: PublicQuotationView,
   head: () => ({
     meta: [
-      { title: "Cotización" },
+      { title: "Cotización compartida | Nexus" },
+      { name: "description", content: "Consulta y responde tu cotización comercial en Nexus." },
+      { property: "og:title", content: "Cotización compartida | Nexus" },
+      { property: "og:description", content: "Consulta y responde tu cotización comercial." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -27,7 +33,7 @@ function PublicQuotationView() {
   const fetcher = useServerFn(fetchPublicQuotation);
   const downloader = useServerFn(downloadPublicQuotationPdf);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["public-quotation", token],
     queryFn: () => fetcher({ data: { token } }),
     retry: false,
@@ -60,7 +66,7 @@ function PublicQuotationView() {
 
   const { quotation: q, items, tenant, footer } = data;
   const snap = (q.customer_snapshot ?? {}) as Record<string, string | null>;
-  const brand = tenant?.primary_color ?? "#635bff";
+
 
   return (
     <div className="min-h-screen bg-muted/40 py-8">
@@ -80,7 +86,7 @@ function PublicQuotationView() {
         </div>
 
         <article className="overflow-hidden rounded-lg border bg-card shadow-sm">
-          <header className="px-8 py-6 text-white" style={{ background: brand }}>
+          <header className="bg-primary px-4 py-6 text-primary-foreground sm:px-8">
             <div className="flex items-start justify-between gap-6">
               <div>
                 <h1 className="text-xl font-semibold">{tenant?.name}</h1>
@@ -91,14 +97,14 @@ function PublicQuotationView() {
               <div className="text-right">
                 <p className="text-xs uppercase tracking-wide opacity-90">Cotización</p>
                 <p className="text-lg font-semibold">{q.folio}</p>
-                <Badge variant="secondary" className="mt-1 bg-white/20 text-white hover:bg-white/30">
+                <Badge variant="secondary" className="mt-1">
                   {STATUS_LABEL[q.status as keyof typeof STATUS_LABEL]}
                 </Badge>
               </div>
             </div>
           </header>
 
-          <div className="grid gap-6 px-8 py-6 sm:grid-cols-2">
+          <div className="grid gap-6 px-4 py-6 sm:grid-cols-2">
             <div>
               <p className="text-xs font-semibold uppercase text-muted-foreground">Cliente</p>
               <p className="mt-1 font-semibold">{snap.name}</p>
@@ -128,7 +134,7 @@ function PublicQuotationView() {
             </div>
           </div>
 
-          <div className="px-8">
+          <div className="overflow-x-auto px-4 sm:px-8">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-xs uppercase text-muted-foreground">
@@ -154,7 +160,7 @@ function PublicQuotationView() {
             </table>
           </div>
 
-          <div className="flex justify-end px-8 py-6">
+          <div className="flex justify-end px-4 py-6 sm:px-8">
             <div className="w-full max-w-xs space-y-1.5 text-sm">
               <Row label="Subtotal" value={formatMoney(q.subtotal, q.currency)} />
               {Number(q.discount_amount) > 0 && (
@@ -179,6 +185,9 @@ function PublicQuotationView() {
             </footer>
           )}
         </article>
+        {q.public_response && <section role="status" className="border-l-2 border-primary py-2 pl-4 text-sm"><p className="font-semibold">{q.public_response === "accepted" ? "Cotización aceptada" : "Solicitud de ajustes recibida"}</p><p className="text-muted-foreground">{q.public_response_name} · {q.public_response_at ? new Date(q.public_response_at).toLocaleString("es-MX") : ""}</p>{q.public_response_note && <p className="mt-2 whitespace-pre-wrap break-words">{q.public_response_note}</p>}</section>}
+        {data.canRespond && <PublicResponseForm token={token} adjustmentsRequested={q.public_response === "adjustment"} onDone={refetch} />}
+        {!data.canRespond && q.status === "sent" && <p className="text-sm text-muted-foreground">Esta cotización no admite respuestas por el momento. Contacta a la empresa emisora.</p>}
       </div>
     </div>
   );

@@ -8,13 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { PRICE_LIST_LABELS, paymentTerms } from "@/lib/commercial-terms";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/quotations/new")({
   component: NewQuotation,
+  head: () => ({ meta: [{ title: "Nueva cotización | Nexus" }, { name: "description", content: "Crear una cotización con las condiciones comerciales del cliente." }, { property: "og:title", content: "Nueva cotización | Nexus" }, { property: "og:description", content: "Cotizaciones comerciales por cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
 });
 
 interface CustomerOpt {
+  credit_days: number;
+  price_list: keyof typeof PRICE_LIST_LABELS;
+  commercial_discount_pct: number;
   id: string;
   name: string;
   legal_name: string | null;
@@ -39,7 +44,7 @@ function NewQuotation() {
     if (!currentTenant) return;
     supabase
       .from("customers")
-      .select("id, name, legal_name, tax_id, email, phone, address_line1, city, state, postal_code, country")
+      .select("id, name, legal_name, tax_id, email, phone, address_line1, city, state, postal_code, country, credit_days, price_list, commercial_discount_pct")
       .eq("tenant_id", currentTenant.tenant_id)
       .eq("is_active", true)
       .order("name")
@@ -58,7 +63,7 @@ function NewQuotation() {
           tenant_id: currentTenant.tenant_id,
           folio,
           customer_id: customerId,
-          customer_snapshot: snap ?? {},
+          customer_snapshot: snap ? { name: snap.name, legal_name: snap.legal_name, tax_id: snap.tax_id, email: snap.email, phone: snap.phone, address_line1: snap.address_line1, city: snap.city, state: snap.state, postal_code: snap.postal_code, country: snap.country } : {},
           status: "draft",
           currency: currentTenant.tenant?.id ? "MXN" : "MXN",
           created_by: user.id,
@@ -112,6 +117,7 @@ function NewQuotation() {
               </SelectContent>
             </Select>
           </div>
+          {customers.filter((c) => c.id === customerId).map((c) => <div key={c.id} className="border-t pt-3 text-sm"><p className="font-medium">{PRICE_LIST_LABELS[c.price_list]} · {paymentTerms(c.credit_days)}</p><p className="text-muted-foreground">Descuento comercial: {Number(c.commercial_discount_pct)}%</p></div>)}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => navigate({ to: "/quotations" })} disabled={saving}>Cancelar</Button>
             <Button onClick={onCreate} disabled={!customerId || saving}>

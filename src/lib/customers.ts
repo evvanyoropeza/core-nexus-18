@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { priceListSchema } from "./commercial-terms";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -22,6 +23,8 @@ export const customerSchema = z.object({
   postal_code: z.string().trim().max(20).optional().or(z.literal("")),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
   tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  price_list: priceListSchema.default("public"),
+  commercial_discount_pct: z.coerce.number().min(0).max(100).default(0),
   credit_limit: z.coerce.number().min(0).default(0),
   credit_days: z.coerce.number().int().min(0).max(365).default(0),
   is_active: z.boolean().default(true),
@@ -54,7 +57,7 @@ export function toCSV(rows: Customer[]): string {
   const headers = [
     "name","legal_name","tax_id","email","phone","website",
     "address_line1","city","state","country","postal_code",
-    "credit_limit","credit_days","tags","is_active","notes",
+    "credit_limit","credit_days","price_list","commercial_discount_pct","tags","is_active","notes",
   ];
   const escape = (v: unknown) => {
     const s = v == null ? "" : Array.isArray(v) ? v.join("|") : String(v);

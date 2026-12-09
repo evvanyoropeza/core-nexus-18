@@ -4,3 +4,5 @@
 - Derive actionable notifications from existing tenant-scoped records and store only per-user event read receipts; this avoids duplicate event history and automatically removes resolved alerts.
 - Scope notification queries by user, tenant and role, and own one uniquely named Realtime channel inside an effect with cleanup; this prevents cross-company cache reuse and leaked subscriptions.
 - Create additional companies through an authenticated, atomic database RPC using a retry-stable request ID; it initializes owner membership, settings and the same initial subscription as signup without copying tenant data, avoiding partial or duplicate companies.
+- Snapshot customer commercial terms on quotation creation and inherit them into orders through database triggers; later customer edits must not rewrite existing commercial documents.
+- Process public quotation responses in an atomic, service-only token RPC with expiry, status and discount checks; project only public-safe fields from the viewer.

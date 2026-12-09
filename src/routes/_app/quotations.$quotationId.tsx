@@ -51,10 +51,13 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { PRICE_LIST_LABELS, paymentTerms } from "@/lib/commercial-terms";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/quotations/$quotationId")({
   component: QuotationDetail,
+  head: () => ({ meta: [{ title: "Detalle de cotización | Nexus" }, { name: "description", content: "Condiciones comerciales, conceptos y respuestas del cliente." }, { property: "og:title", content: "Detalle de cotización | Nexus" }, { property: "og:description", content: "Condiciones comerciales, conceptos y respuestas del cliente." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+
 });
 
 interface ProductOpt {
@@ -70,7 +73,7 @@ function QuotationDetail() {
   const { quotationId } = Route.useParams();
   const { currentTenant, hasRole } = useAuth();
   const navigate = useNavigate();
-  const canEdit = hasRole(["admin", "sales", "operations"]);
+  const canEdit = hasRole(["superadmin", "admin", "sales", "operations"]);
 
   const [q, setQ] = useState<Quotation | null>(null);
   const [items, setItems] = useState<QuotationItem[]>([]);
@@ -110,7 +113,7 @@ function QuotationDetail() {
 
   const snap = (q.customer_snapshot as Record<string, string | null>) ?? {};
   const isLocked = q.status !== "draft";
-  const isAdmin = hasRole(["admin"]);
+  const isAdmin = hasRole(["superadmin", "admin"]);
   const maxDiscount = maxDiscountOf(q, items);
   const blocked = !isAdmin && needsDiscountApproval(q, items);
 
@@ -258,6 +261,7 @@ function QuotationDetail() {
         />
       )}
 
+      {q.public_response && <section className="border-l-2 border-primary py-2 pl-4"><h2 className="font-semibold">{q.public_response === "accepted" ? "Aceptada por el cliente" : "Ajustes solicitados por el cliente"}</h2><p className="text-sm text-muted-foreground">{q.public_response_name} · {q.public_response_at ? new Date(q.public_response_at).toLocaleString("es-MX") : ""}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm">{q.public_response_note}</p></section>}
       {/* Cabecera */}
       <Card>
         <CardHeader><CardTitle>Datos generales</CardTitle></CardHeader>
@@ -280,6 +284,8 @@ function QuotationDetail() {
               </SelectContent>
             </Select>
           </Field>
+          <Field label="Lista comercial"><Input disabled value={PRICE_LIST_LABELS[q.price_list as keyof typeof PRICE_LIST_LABELS] ?? q.price_list} /></Field>
+          <Field label="Días de crédito"><Input type="number" min={0} max={365} disabled={isLocked || !canEdit} value={q.credit_days} onChange={(e) => { const days = Number(e.target.value); if (Number.isInteger(days) && days >= 0 && days <= 365) void updateHeader({ credit_days: days, payment_terms: paymentTerms(days) }); }} /></Field>
           <Field label="Condiciones de pago">
             <Input disabled={!canEdit} value={q.payment_terms ?? ""} placeholder="Ej. 30 días"
               onChange={(e) => updateHeader({ payment_terms: e.target.value })} />

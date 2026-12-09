@@ -168,6 +168,7 @@ export type Database = {
           address_line1: string | null
           address_line2: string | null
           city: string | null
+          commercial_discount_pct: number
           country: string | null
           created_at: string
           created_by: string | null
@@ -181,6 +182,7 @@ export type Database = {
           notes: string | null
           phone: string | null
           postal_code: string | null
+          price_list: string
           state: string | null
           tags: string[]
           tax_id: string | null
@@ -193,6 +195,7 @@ export type Database = {
           address_line1?: string | null
           address_line2?: string | null
           city?: string | null
+          commercial_discount_pct?: number
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -206,6 +209,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           postal_code?: string | null
+          price_list?: string
           state?: string | null
           tags?: string[]
           tax_id?: string | null
@@ -217,6 +221,7 @@ export type Database = {
           address_line1?: string | null
           address_line2?: string | null
           city?: string | null
+          commercial_discount_pct?: number
           country?: string | null
           created_at?: string
           created_by?: string | null
@@ -230,6 +235,7 @@ export type Database = {
           notes?: string | null
           phone?: string | null
           postal_code?: string | null
+          price_list?: string
           state?: string | null
           tags?: string[]
           tax_id?: string | null
@@ -744,6 +750,7 @@ export type Database = {
           approved_discount_pct: number | null
           created_at: string
           created_by: string | null
+          credit_days: number
           currency: string
           customer_id: string
           customer_snapshot: NonNullable<Json>
@@ -757,6 +764,11 @@ export type Database = {
           issue_date: string
           notes: string | null
           payment_terms: string | null
+          price_list: string
+          public_response: string | null
+          public_response_at: string | null
+          public_response_name: string | null
+          public_response_note: string | null
           sent_at: string | null
           status: Database["public"]["Enums"]["quotation_status"]
           subtotal: number
@@ -777,6 +789,7 @@ export type Database = {
           approved_discount_pct?: number | null
           created_at?: string
           created_by?: string | null
+          credit_days?: number
           currency?: string
           customer_id: string
           customer_snapshot?: NonNullable<Json>
@@ -790,6 +803,11 @@ export type Database = {
           issue_date?: string
           notes?: string | null
           payment_terms?: string | null
+          price_list?: string
+          public_response?: string | null
+          public_response_at?: string | null
+          public_response_name?: string | null
+          public_response_note?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["quotation_status"]
           subtotal?: number
@@ -809,6 +827,7 @@ export type Database = {
           approved_discount_pct?: number | null
           created_at?: string
           created_by?: string | null
+          credit_days?: number
           currency?: string
           customer_id?: string
           customer_snapshot?: NonNullable<Json>
@@ -822,6 +841,11 @@ export type Database = {
           issue_date?: string
           notes?: string | null
           payment_terms?: string | null
+          price_list?: string
+          public_response?: string | null
+          public_response_at?: string | null
+          public_response_name?: string | null
+          public_response_note?: string | null
           sent_at?: string | null
           status?: Database["public"]["Enums"]["quotation_status"]
           subtotal?: number
@@ -911,6 +935,7 @@ export type Database = {
           confirmed_at: string | null
           created_at: string
           created_by: string | null
+          credit_days: number
           currency: string
           customer_id: string
           customer_snapshot: NonNullable<Json>
@@ -924,7 +949,9 @@ export type Database = {
           internal_notes: string | null
           issue_date: string
           notes: string | null
+          payment_due_date: string | null
           payment_terms: string | null
+          price_list: string
           quotation_id: string | null
           status: Database["public"]["Enums"]["sales_order_status"]
           subtotal: number
@@ -939,6 +966,7 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           created_by?: string | null
+          credit_days?: number
           currency?: string
           customer_id: string
           customer_snapshot?: NonNullable<Json>
@@ -952,7 +980,9 @@ export type Database = {
           internal_notes?: string | null
           issue_date?: string
           notes?: string | null
+          payment_due_date?: string | null
           payment_terms?: string | null
+          price_list?: string
           quotation_id?: string | null
           status?: Database["public"]["Enums"]["sales_order_status"]
           subtotal?: number
@@ -966,6 +996,7 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           created_by?: string | null
+          credit_days?: number
           currency?: string
           customer_id?: string
           customer_snapshot?: NonNullable<Json>
@@ -979,7 +1010,9 @@ export type Database = {
           internal_notes?: string | null
           issue_date?: string
           notes?: string | null
+          payment_due_date?: string | null
           payment_terms?: string | null
+          price_list?: string
           quotation_id?: string | null
           status?: Database["public"]["Enums"]["sales_order_status"]
           subtotal?: number
@@ -1387,6 +1420,10 @@ export type Database = {
       request_discount_approval: {
         Args: { _quotation_id: string }
         Returns: undefined
+      }
+      respond_public_quotation: {
+        Args: { _action: string; _name: string; _note?: string; _token: string }
+        Returns: string
       }
       snapshot_quotation_version: {
         Args: { _quotation_id: string; _reason?: string }

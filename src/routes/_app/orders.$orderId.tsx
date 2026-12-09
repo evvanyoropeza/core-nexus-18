@@ -48,10 +48,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { PRICE_LIST_LABELS, paymentTerms } from "@/lib/commercial-terms";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/orders/$orderId")({
   component: OrderDetail,
+  head: () => ({ meta: [{ title: "Detalle de orden de venta | Nexus" }, { name: "description", content: "Surtido y condiciones de crédito con vencimiento de pago." }, { property: "og:title", content: "Detalle de orden de venta | Nexus" }, { property: "og:description", content: "Surtido y condiciones de crédito con vencimiento de pago." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+
 });
 
 function OrderDetail() {
@@ -254,6 +257,9 @@ function OrderDetail() {
           <Field label="Moneda">
             <Input disabled value={o.currency} />
           </Field>
+          <Field label="Lista comercial"><Input disabled value={PRICE_LIST_LABELS[o.price_list as keyof typeof PRICE_LIST_LABELS] ?? o.price_list} /></Field>
+          <Field label="Días de crédito"><Input type="number" min={0} max={365} disabled={isLocked || !canEdit} value={o.credit_days} onChange={(e) => { const days = Number(e.target.value); if (Number.isInteger(days) && days >= 0 && days <= 365) void updateHeader({ credit_days: days, payment_terms: paymentTerms(days) }); }} /></Field>
+          <Field label="Vencimiento de pago"><Input type="date" disabled value={o.payment_due_date ?? ""} /></Field>
           <Field label="Condiciones de pago">
             <Input
               disabled={isLocked || !canEdit}

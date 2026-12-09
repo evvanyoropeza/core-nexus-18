@@ -7,14 +7,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { buildQuotationPdf, type PdfBuildInput } from "./quotation-pdf.server";
+import { publicResponseSchema, publicResponseAllowed } from "./commercial-terms";
+import type { PdfBuildInput } from "./quotation-pdf.server";
 
 export const generateQuotationPdf = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ quotationId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { buildQuotationPdf } = await import("./quotation-pdf.server");
 
     const { data: q, error: qErr } = await supabase
       .from("quotations")
@@ -110,6 +112,7 @@ export const generateQuotationPdf = createServerFn({ method: "POST" })
 export const fetchPublicQuotation = createServerFn({ method: "GET" })
   .inputValidator((input) => z.object({ token: z.string().min(16).max(128) }).parse(input))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tok } = await supabaseAdmin
       .from("quotation_public_tokens")
       .select("*")
@@ -132,7 +135,7 @@ export const fetchPublicQuotation = createServerFn({ method: "GET" })
         .order("position", { ascending: true }),
     ]);
 
-    if (!q) return { ok: false as const, reason: "invalid" as const };
+    if (!q || q.tenant_id !== tok.tenant_id) return { ok: false as const, reason: "invalid" as const };
 
     const { data: tenant } = await supabaseAdmin
       .from("tenants")
@@ -157,8 +160,9 @@ export const fetchPublicQuotation = createServerFn({ method: "GET" })
 
     return {
       ok: true as const,
-      quotation: q,
-      items: items ?? [],
+      canRespond: publicResponseAllowed(q, items ?? [], new Date().toISOString().slice(0, 10)),
+      quotation: { id: q.id, folio: q.folio, status: q.status, customer_snapshot: q.customer_snapshot, issue_date: q.issue_date, valid_until: q.valid_until, currency: q.currency, payment_terms: q.payment_terms, delivery_terms: q.delivery_terms, notes: q.notes, subtotal: q.subtotal, discount_pct: q.discount_pct, discount_amount: q.discount_amount, tax_amount: q.tax_amount, total: q.total, public_response: q.public_response, public_response_name: q.public_response_name, public_response_note: q.public_response_note, public_response_at: q.public_response_at },
+      items: (items ?? []).map(({ id, name, sku, unit, quantity, unit_price, discount_pct, tax_rate, total }) => ({ id, name, sku, unit, quantity, unit_price, discount_pct, tax_rate, total })),
       tenant: tenant ?? null,
       footer: orgSettings?.pdf_footer ?? null,
     };
@@ -168,6 +172,7 @@ export const fetchPublicQuotation = createServerFn({ method: "GET" })
 export const downloadPublicQuotationPdf = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ token: z.string().min(16).max(128) }).parse(input))
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: tok } = await supabaseAdmin
       .from("quotation_public_tokens")
       .select("*")
@@ -200,6 +205,7 @@ export const downloadPublicQuotationPdf = createServerFn({ method: "POST" })
       .maybeSingle();
 
     const snap = (q.customer_snapshot ?? {}) as Record<string, string | null>;
+    const { buildQuotationPdf } = await import("./quotation-pdf.server");
     const bytes = await buildQuotationPdf({
       tenant: {
         name: tenant?.name ?? "Empresa",
@@ -245,4 +251,13 @@ export const downloadPublicQuotationPdf = createServerFn({ method: "POST" })
       .createSignedUrl(path, 60 * 10); // 10 min
 
     return { signedUrl: signed?.signedUrl ?? null, folio: q.folio };
+  });
+
+export const respondPublicQuotation = createServerFn({ method: "POST" })
+  .inputValidator((input) => publicResponseSchema.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.rpc("respond_public_quotation", { _token: data.token, _action: data.action, _name: data.name, _note: data.note });
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });

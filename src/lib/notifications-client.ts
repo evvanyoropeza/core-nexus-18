@@ -15,20 +15,20 @@ async function allPages<T>(fetchPage: (from: number, to: number) => PromiseLike<
 export async function fetchNotifications(tenantId: string, userId: string, role: string) {
   const access = notificationAccess(role);
   const [quotations, products, orders, reads] = await Promise.all([
-    access.approval ? allPages((from, to) => supabase.from("quotations")
-      .select("id,folio,approval_status,approval_requested_at,updated_at").eq("tenant_id", tenantId)
-      .eq("approval_status", "pending").order("id").range(from, to)) : [],
+    (access.approval || access.response) ? allPages((from, to) => supabase.from("quotations")
+      .select("id,folio,approval_status,approval_requested_at,updated_at,public_response,public_response_at,public_response_name,public_response_note,status,created_by").eq("tenant_id", tenantId)
+      .or("approval_status.eq.pending,public_response.not.is.null").order("id").range(from, to)) : [],
     access.stock ? allPages((from, to) => supabase.from("products")
       .select("id,name,sku,type,is_active,stock_current,stock_min,unit,updated_at").eq("tenant_id", tenantId)
       .eq("type", "product").eq("is_active", true).gt("stock_min", 0).order("id").range(from, to)) : [],
     access.dispatch ? allPages((from, to) => supabase.from("sales_orders")
-      .select("id,folio,status,updated_at").eq("tenant_id", tenantId)
-      .in("status", ["confirmed", "in_progress"]).order("id").range(from, to)) : [],
+      .select("id,folio,status,updated_at,quotation_id").eq("tenant_id", tenantId)
+      .order("id").range(from, to)) : [],
     allPages((from, to) => supabase.from("notification_reads").select("event_key")
       .eq("tenant_id", tenantId).eq("user_id", userId).order("event_key").range(from, to)),
   ]);
   const readKeys = new Set(reads.map((r) => r.event_key));
-  return buildNotifications(role, { quotations, products, orders }).map((n) => ({ ...n, read: readKeys.has(n.key) }));
+  return buildNotifications(role, { quotations, products, orders }, userId).map((n) => ({ ...n, read: readKeys.has(n.key) }));
 }
 
 export async function markNotificationsRead(tenantId: string, userId: string, keys: string[]) {

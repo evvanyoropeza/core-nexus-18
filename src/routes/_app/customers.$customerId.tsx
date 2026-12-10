@@ -25,6 +25,7 @@ import {
   type CustomerContact, type CustomerNote,
 } from "@/lib/customers";
 import { CustomerForm } from "@/components/customers/CustomerForm";
+import { PortalLinkButton } from "@/components/customers/PortalLinkButton";
 
 export const Route = createFileRoute("/_app/customers/$customerId")({
   component: CustomerDetailPage,
@@ -150,6 +151,10 @@ function CustomerDetailPage() {
             ))}
           </div>
         </div>
+        <div className="flex shrink-0 gap-2">
+        {user && hasRole(["superadmin", "admin", "sales"]) && (
+          <PortalLinkButton tenantId={tenantId} customerId={customer.id} userId={user.id} />
+        )}
         {canDelete && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -171,6 +176,7 @@ function CustomerDetailPage() {
             </AlertDialogContent>
           </AlertDialog>
         )}
+        </div>
       </div>
 
       <Tabs defaultValue="info">

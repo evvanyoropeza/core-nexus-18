@@ -43,6 +43,20 @@
       "when": 1796774600970,
       "tag": "0005_customer_terms_and_public_responses",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796919105631,
+      "tag": "0006_customer_b2b_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796919124911,
+      "tag": "0007_customer_portal_tokens_perf",
+      "breakpoints": true
     }
   ]
 }

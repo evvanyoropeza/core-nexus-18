@@ -163,6 +163,55 @@ export type Database = {
           },
         ]
       }
+      customer_portal_tokens: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          last_viewed_at: string | null
+          revoked_at: string | null
+          tenant_id: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          tenant_id: string
+          token?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          last_viewed_at?: string | null
+          revoked_at?: string | null
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_portal_tokens_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_tokens_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address_line1: string | null
@@ -764,6 +813,7 @@ export type Database = {
           issue_date: string
           notes: string | null
           payment_terms: string | null
+          portal_request: boolean
           price_list: string
           public_response: string | null
           public_response_at: string | null
@@ -803,6 +853,7 @@ export type Database = {
           issue_date?: string
           notes?: string | null
           payment_terms?: string | null
+          portal_request?: boolean
           price_list?: string
           public_response?: string | null
           public_response_at?: string | null
@@ -841,6 +892,7 @@ export type Database = {
           issue_date?: string
           notes?: string | null
           payment_terms?: string | null
+          portal_request?: boolean
           price_list?: string
           public_response?: string | null
           public_response_at?: string | null
@@ -1378,6 +1430,7 @@ export type Database = {
         Args: { _tenant_id: string }
         Returns: string
       }
+      get_customer_portal: { Args: { _token: string }; Returns: Json }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -1428,6 +1481,10 @@ export type Database = {
       snapshot_quotation_version: {
         Args: { _quotation_id: string; _reason?: string }
         Returns: number
+      }
+      submit_portal_request: {
+        Args: { _items: Json; _note: string; _token: string }
+        Returns: string
       }
       tenant_has_feature: {
         Args: { _feature: string; _tenant_id: string }

@@ -287,25 +287,25 @@ function QuotationDetail() {
           <Field label="Lista comercial"><Input disabled value={PRICE_LIST_LABELS[q.price_list as keyof typeof PRICE_LIST_LABELS] ?? q.price_list} /></Field>
           <Field label="Días de crédito"><Input type="number" min={0} max={365} disabled={isLocked || !canEdit} value={q.credit_days} onChange={(e) => { const days = Number(e.target.value); if (Number.isInteger(days) && days >= 0 && days <= 365) void updateHeader({ credit_days: days, payment_terms: paymentTerms(days) }); }} /></Field>
           <Field label="Condiciones de pago">
-            <Input disabled={!canEdit} value={q.payment_terms ?? ""} placeholder="Ej. 30 días"
-              onChange={(e) => updateHeader({ payment_terms: e.target.value })} />
+            <Input disabled={!canEdit} key={`payment_terms-${q.id}`} defaultValue={q.payment_terms ?? ""} placeholder="Ej. 30 días"
+              onBlur={(e) => { if (e.target.value !== (q.payment_terms ?? "")) void updateHeader({ payment_terms: e.target.value }); }} />
           </Field>
           <Field label="Condiciones de entrega">
-            <Input disabled={!canEdit} value={q.delivery_terms ?? ""} placeholder="Ej. LAB Planta"
-              onChange={(e) => updateHeader({ delivery_terms: e.target.value })} />
+            <Input disabled={!canEdit} key={`delivery_terms-${q.id}`} defaultValue={q.delivery_terms ?? ""} placeholder="Ej. LAB Planta"
+              onBlur={(e) => { if (e.target.value !== (q.delivery_terms ?? "")) void updateHeader({ delivery_terms: e.target.value }); }} />
           </Field>
           <Field label="Descuento global %">
             <Input type="number" min="0" max="100" step="0.01" disabled={!canEdit}
-              value={Number(q.discount_pct)}
-              onChange={(e) => updateHeader({ discount_pct: Number(e.target.value) })} />
+              key={`disc-${q.id}-${q.discount_pct}`} defaultValue={Number(q.discount_pct)}
+              onBlur={(e) => { const v = Number(e.target.value); if (v !== Number(q.discount_pct)) void updateHeader({ discount_pct: v }); }} />
           </Field>
           <Field label="Notas para el cliente" className="md:col-span-3">
-            <Textarea disabled={!canEdit} rows={2} value={q.notes ?? ""}
-              onChange={(e) => updateHeader({ notes: e.target.value })} />
+            <Textarea disabled={!canEdit} rows={2} key={`notes-${q.id}`} defaultValue={q.notes ?? ""}
+              onBlur={(e) => { if (e.target.value !== (q.notes ?? "")) void updateHeader({ notes: e.target.value }); }} />
           </Field>
           <Field label="Notas internas (no se imprimen)" className="md:col-span-3">
-            <Textarea disabled={!canEdit} rows={2} value={q.internal_notes ?? ""}
-              onChange={(e) => updateHeader({ internal_notes: e.target.value })} />
+            <Textarea disabled={!canEdit} rows={2} key={`internal_notes-${q.id}`} defaultValue={q.internal_notes ?? ""}
+              onBlur={(e) => { if (e.target.value !== (q.internal_notes ?? "")) void updateHeader({ internal_notes: e.target.value }); }} />
           </Field>
         </CardContent>
       </Card>

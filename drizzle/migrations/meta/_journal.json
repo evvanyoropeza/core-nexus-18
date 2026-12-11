@@ -57,6 +57,13 @@
       "when": 1796919124911,
       "tag": "0007_customer_portal_tokens_perf",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797016363748,
+      "tag": "0008_fix_quotation_totals_permissions",
+      "breakpoints": true
     }
   ]
 }

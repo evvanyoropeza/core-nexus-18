@@ -26,6 +26,7 @@ import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTeamRouteImport } from './routes/_app/team'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as PortalTokenRouteImport } from './routes/portal.$token'
 import { Route as QTokenRouteImport } from './routes/q.$token'
 import { Route as AppCustomersIndexRouteImport } from './routes/_app/customers.index'
 import { Route as AppCustomersCustomerIdRouteImport } from './routes/_app/customers.$customerId'
@@ -138,6 +139,11 @@ const AppTeamRoute = AppTeamRouteImport.update({
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalTokenRoute = PortalTokenRouteImport.update({
+  id: '/portal/$token',
+  path: '/portal/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QTokenRoute = QTokenRouteImport.update({
@@ -305,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/portal/$token': typeof PortalTokenRoute
   '/q/$token': typeof QTokenRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/new': typeof AppCustomersNewRoute
@@ -350,6 +357,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/team': typeof AppTeamRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/portal/$token': typeof PortalTokenRoute
   '/q/$token': typeof QTokenRoute
   '/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/customers/new': typeof AppCustomersNewRoute
@@ -399,6 +407,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/team': typeof AppTeamRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/portal/$token': typeof PortalTokenRoute
   '/q/$token': typeof QTokenRoute
   '/_app/customers/$customerId': typeof AppCustomersCustomerIdRoute
   '/_app/customers/new': typeof AppCustomersNewRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team'
     | '/invite/$token'
+    | '/portal/$token'
     | '/q/$token'
     | '/customers/$customerId'
     | '/customers/new'
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/team'
     | '/invite/$token'
+    | '/portal/$token'
     | '/q/$token'
     | '/customers/$customerId'
     | '/customers/new'
@@ -541,6 +552,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/team'
     | '/invite/$token'
+    | '/portal/$token'
     | '/q/$token'
     | '/_app/customers/$customerId'
     | '/_app/customers/new'
@@ -580,6 +592,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  PortalTokenRoute: typeof PortalTokenRoute
   QTokenRoute: typeof QTokenRoute
 }
 
@@ -702,6 +715,13 @@ declare module '@tanstack/react-router' {
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/$token': {
+      id: '/portal/$token'
+      path: '/portal/$token'
+      fullPath: '/portal/$token'
+      preLoaderRoute: typeof PortalTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/q/$token': {
@@ -1033,6 +1053,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   InviteTokenRoute: InviteTokenRoute,
+  PortalTokenRoute: PortalTokenRoute,
   QTokenRoute: QTokenRoute,
 }
 export const routeTree = rootRouteImport

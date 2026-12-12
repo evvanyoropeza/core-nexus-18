@@ -1,4 +1,4 @@
-# Dúo comercial
-- [ ] Condiciones de crédito y lista comercial con descuento configurable por cliente; precarga y conservación en cotizaciones y órdenes.
-- [ ] Portal: aceptación y solicitud de ajustes segura, auditoría y avisos internos.
-- [ ] Pruebas de reglas y recorrido real en escritorio/móvil.
+# Portal de autoservicio B2B
+- [ ] Completar pantalla pública con condiciones, pedidos, cotizaciones y catálogo.
+- [ ] Permitir solicitar resurtido y avisar a ventas en la campanita existente.
+- [ ] Verificar solicitud real, aislamiento de acceso y presentación en escritorio/móvil; ejecutar pruebas.

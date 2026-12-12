@@ -25,9 +25,10 @@ export function agreedPrice(listPrice: number, discountPct: number): number {
 
 export type PortalData = {
   ok: true;
+  currency: string;
   tenant: { name: string; logo_url: string | null } | null;
   customer: { name: string; legal_name: string | null; price_list: string; commercial_discount_pct: number; credit_days: number };
   orders: Array<{ id: string; folio: string; status: string; issue_date: string; expected_delivery_date: string | null; payment_due_date: string | null; total: number; currency: string; ordered: number; fulfilled: number }>;
-  quotations: Array<{ id: string; folio: string; status: string; issue_date: string; total: number; currency: string; portal_request: boolean }>;
+  quotations: Array<{ id: string; folio: string; status: string; issue_date: string; valid_until?: string | null; total: number; currency: string; portal_request: boolean }>;
   products: Array<{ id: string; sku: string; name: string; unit: string; list_price: number; price: number; available: boolean }>;
 };

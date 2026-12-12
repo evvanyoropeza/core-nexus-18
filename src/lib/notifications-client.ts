@@ -16,8 +16,8 @@ export async function fetchNotifications(tenantId: string, userId: string, role:
   const access = notificationAccess(role);
   const [quotations, products, orders, reads] = await Promise.all([
     (access.approval || access.response) ? allPages((from, to) => supabase.from("quotations")
-      .select("id,folio,approval_status,approval_requested_at,updated_at,public_response,public_response_at,public_response_name,public_response_note,status,created_by").eq("tenant_id", tenantId)
-      .or("approval_status.eq.pending,public_response.not.is.null").order("id").range(from, to)) : [],
+      .select("id,folio,approval_status,approval_requested_at,updated_at,public_response,public_response_at,public_response_name,public_response_note,status,created_by,portal_request,created_at").eq("tenant_id", tenantId)
+      .or("approval_status.eq.pending,public_response.not.is.null,and(portal_request.eq.true,status.eq.draft)").order("id").range(from, to)) : [],
     access.stock ? allPages((from, to) => supabase.from("products")
       .select("id,name,sku,type,is_active,stock_current,stock_min,unit,updated_at").eq("tenant_id", tenantId)
       .eq("type", "product").eq("is_active", true).gt("stock_min", 0).order("id").range(from, to)) : [],

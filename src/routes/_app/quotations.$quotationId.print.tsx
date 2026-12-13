@@ -10,6 +10,13 @@ import {
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_app/quotations/$quotationId/print")({
+  head: () => ({ meta: [
+    { title: "Imprimir cotización | Nexus" },
+    { name: "description", content: "Imprime tu cotización con el logotipo y condiciones de tu empresa en Nexus." },
+    { property: "og:title", content: "Imprimir cotización | Nexus" },
+    { property: "og:description", content: "Cotización lista para imprimir con identidad corporativa." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: PrintView,
 });
 
@@ -59,7 +66,7 @@ function PrintView() {
         <header className="flex items-start justify-between border-b pb-6">
           <div>
             {tenant.logo_url ? (
-              <img src={tenant.logo_url} alt={tenant.name} className="mb-3 h-12 object-contain" />
+              <img src={tenant.logo_url} alt={tenant.name} className="mb-3 h-12 max-w-48 object-contain" referrerPolicy="no-referrer" />
             ) : (
               <h1 className="text-2xl font-bold" style={{ color: tenant.primary_color ?? undefined }}>{tenant.name}</h1>
             )}

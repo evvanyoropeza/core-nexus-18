@@ -35,7 +35,7 @@ export const generateQuotationPdf = createServerFn({ method: "POST" })
 
     const { data: tenant } = await supabase
       .from("tenants")
-      .select("name, fiscal_id, primary_color")
+      .select("name, fiscal_id, primary_color, logo_url")
       .eq("id", q.tenant_id)
       .maybeSingle();
 
@@ -52,6 +52,7 @@ export const generateQuotationPdf = createServerFn({ method: "POST" })
         name: tenant?.name ?? "Empresa",
         fiscal_id: tenant?.fiscal_id ?? null,
         primary_color: tenant?.primary_color ?? null,
+        logo_url: tenant?.logo_url ?? null,
       },
       customer: snap,
       header: {
@@ -195,7 +196,7 @@ export const downloadPublicQuotationPdf = createServerFn({ method: "POST" })
 
     const { data: tenant } = await supabaseAdmin
       .from("tenants")
-      .select("name, fiscal_id, primary_color")
+      .select("name, fiscal_id, primary_color, logo_url")
       .eq("id", q.tenant_id)
       .maybeSingle();
     const { data: orgSettings } = await supabaseAdmin
@@ -211,6 +212,7 @@ export const downloadPublicQuotationPdf = createServerFn({ method: "POST" })
         name: tenant?.name ?? "Empresa",
         fiscal_id: tenant?.fiscal_id ?? null,
         primary_color: tenant?.primary_color ?? null,
+        logo_url: tenant?.logo_url ?? null,
       },
       customer: snap,
       header: {

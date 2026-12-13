@@ -36,6 +36,7 @@ export interface PdfTenant {
   name: string;
   fiscal_id: string | null;
   primary_color: string | null;
+  logo_url?: string | null;
 }
 
 export interface PdfCustomerSnapshot {
@@ -114,6 +115,14 @@ export async function buildQuotationPdf(input: PdfBuildInput): Promise<Uint8Arra
   const helv = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const brand = hexToRgb(input.tenant.primary_color);
+  let logo = null;
+  const logoMatch = input.tenant.logo_url?.match(/^data:image\/(png|jpeg);base64,([A-Za-z0-9+/=]+)$/);
+  if (logoMatch?.[2] && logoMatch[2].length <= 1400000) {
+    try {
+      const bytes = Uint8Array.from(atob(logoMatch[2]), (character) => character.charCodeAt(0));
+      logo = logoMatch[1] === "png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
+    } catch { /* An invalid logo must never block the quotation PDF. */ }
+  }
   const muted = rgb(0.45, 0.47, 0.52);
   const border = rgb(0.88, 0.89, 0.92);
   const fg = rgb(0.1, 0.11, 0.14);
@@ -132,17 +141,21 @@ export async function buildQuotationPdf(input: PdfBuildInput): Promise<Uint8Arra
 
   // Header band
   page.drawRectangle({ x: 0, y: A4.h - 110, width: A4.w, height: 110, color: brand });
+  if (logo) {
+    const scale = Math.min(100 / logo.width, 38 / logo.height);
+    page.drawImage(logo, { x: MARGIN, y: A4.h - 48, width: logo.width * scale, height: logo.height * scale });
+  }
   page.drawText(safe(input.tenant.name), {
     x: MARGIN,
-    y: A4.h - 50,
-    size: 18,
+    y: A4.h - (logo ? 68 : 50),
+    size: logo ? 12 : 18,
     font: bold,
     color: rgb(1, 1, 1),
   });
   if (input.tenant.fiscal_id) {
     page.drawText(safe(`RFC: ${input.tenant.fiscal_id}`), {
       x: MARGIN,
-      y: A4.h - 70,
+      y: A4.h - (logo ? 86 : 70),
       size: 9,
       font: helv,
       color: rgb(1, 1, 1),

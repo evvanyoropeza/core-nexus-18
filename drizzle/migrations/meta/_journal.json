@@ -64,6 +64,13 @@
       "when": 1797016363748,
       "tag": "0008_fix_quotation_totals_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797143254434,
+      "tag": "0009_fix_portal_request_folio",
+      "breakpoints": true
     }
   ]
 }

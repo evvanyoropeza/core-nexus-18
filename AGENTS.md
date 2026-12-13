@@ -7,3 +7,5 @@
 - Snapshot customer commercial terms on quotation creation and inherit them into orders through database triggers; later customer edits must not rewrite existing commercial documents.
 - Process public quotation responses in an atomic, service-only token RPC with expiry, status and discount checks; project only public-safe fields from the viewer.
 - Load the customer portal through its service-only token RPC, keep token responses uncached, and submit requests through the existing atomic RPC; this preserves tenant isolation and commercial approval rules.
+- Reserve portal quotation folios inside the token-validated transaction and snapshot commercial discounts only on the header; this avoids requiring a customer session and applying discounts twice.
+- Normalize company logos to bounded PNG/JPEG data URLs in the browser and embed those bytes in PDFs without fetching remote URLs server-side; this prevents server-side request forgery and preserves offline document branding.

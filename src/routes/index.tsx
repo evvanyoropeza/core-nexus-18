@@ -4,6 +4,13 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({
+  head: () => ({ meta: [
+    { title: "Nexus ERP Industrial | Gestión comercial" },
+    { name: "description", content: "Gestiona clientes, inventario y cotizaciones de tu empresa industrial con Nexus." },
+    { property: "og:title", content: "Nexus ERP Industrial | Gestión comercial" },
+    { property: "og:description", content: "Clientes, inventario y cotizaciones para empresas industriales." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Landing,
 });
 

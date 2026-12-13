@@ -11,8 +11,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth, logAudit } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { CompanyLogoEditor } from "@/components/app/CompanyLogoEditor";
+import { prepareCompanyLogo } from "@/lib/company-logo";
 
 export const Route = createFileRoute("/_app/settings")({
+  head: () => ({ meta: [
+    { title: "Configuración de empresa | Nexus" },
+    { name: "description", content: "Configura la identidad corporativa y las condiciones comerciales de tu empresa en Nexus." },
+    { property: "og:title", content: "Configuración de empresa | Nexus" },
+    { property: "og:description", content: "Identidad corporativa y configuración comercial de tu empresa." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: () => (
     <RoleGuard nav="settings">
       <SettingsPage />
@@ -48,7 +57,8 @@ function SettingsPage() {
     },
   });
 
-  const [tForm, setTForm] = useState({ name: "", fiscal_id: "", fiscal_country: "MX", currency: "MXN", primary_color: "#635bff" });
+  const [savingTenant, setSavingTenant] = useState(false);
+  const [tForm, setTForm] = useState({ name: "", fiscal_id: "", fiscal_country: "MX", currency: "MXN", primary_color: "#635bff", logo_url: "" });
   const [sForm, setSForm] = useState({ tax_rate: 16, currency: "MXN", payment_terms: "30 días", folio_prefix: "COT", folio_next: 1, pdf_footer: "" });
 
   useEffect(() => {
@@ -59,6 +69,7 @@ function SettingsPage() {
         fiscal_country: tenant.fiscal_country ?? "MX",
         currency: tenant.currency ?? "MXN",
         primary_color: tenant.primary_color ?? "#635bff",
+        logo_url: tenant.logo_url ?? "",
       });
     }
   }, [tenant]);
@@ -77,13 +88,19 @@ function SettingsPage() {
   }, [settings]);
 
   const saveTenant = async () => {
-    if (!tenantId) return;
-    const { error } = await supabase.from("tenants").update(tForm).eq("id", tenantId);
-    if (error) return toast.error(error.message);
-    await logAudit({ tenantId, action: "tenant.update", entityType: "tenant", entityId: tenantId, metadata: tForm });
-    toast.success("Empresa actualizada");
-    qc.invalidateQueries({ queryKey: ["tenant", tenantId] });
-    void refresh();
+    if (!tenantId || !canEdit || savingTenant) return;
+    setSavingTenant(true);
+    try {
+      const logo_url = await prepareCompanyLogo(tForm.logo_url);
+      const { error } = await supabase.from("tenants").update({ ...tForm, logo_url }).eq("id", tenantId);
+      if (error) throw error;
+      const { logo_url: _logo, ...metadata } = tForm;
+      await logAudit({ tenantId, action: "tenant.update", entityType: "tenant", entityId: tenantId, metadata: { ...metadata, has_logo: Boolean(logo_url) } });
+      toast.success("Empresa actualizada");
+      qc.invalidateQueries({ queryKey: ["tenant", tenantId] });
+      await refresh();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "No se pudo guardar. Si usas un enlace, intenta subir el archivo."); }
+    finally { setSavingTenant(false); }
   };
 
   const saveSettings = async () => {
@@ -127,7 +144,10 @@ function SettingsPage() {
                 </div>
               </Field>
               <div className="sm:col-span-2">
-                <Button onClick={saveTenant} disabled={!canEdit}>Guardar empresa</Button>
+                <CompanyLogoEditor value={tForm.logo_url} onChange={(logo_url) => setTForm({ ...tForm, logo_url })} disabled={!canEdit || savingTenant} />
+              </div>
+              <div className="sm:col-span-2">
+                <Button onClick={saveTenant} disabled={!canEdit || savingTenant}>{savingTenant ? "Guardando…" : "Guardar empresa"}</Button>
               </div>
             </CardContent>
           </Card>

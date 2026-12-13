@@ -89,6 +89,7 @@ function PublicQuotationView() {
           <header className="bg-primary px-4 py-6 text-primary-foreground sm:px-8">
             <div className="flex items-start justify-between gap-6">
               <div>
+                {tenant?.logo_url && <img src={tenant.logo_url} alt={`Logotipo de ${tenant.name}`} className="mb-3 h-12 max-w-40 object-contain" referrerPolicy="no-referrer" />}
                 <h1 className="text-xl font-semibold">{tenant?.name}</h1>
                 {tenant?.fiscal_id && (
                   <p className="mt-1 text-xs opacity-90">RFC: {tenant.fiscal_id}</p>
